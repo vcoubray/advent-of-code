@@ -9,6 +9,7 @@ My solutions in kotlin for the Advent of code challenges : https://adventofcode.
 * [Advent of Code 2023](./advent-of-code-2023)
 * [Advent of Code 2024](./advent-of-code-2024)
 * [Advent of Code 2025](./advent-of-code-2025)
+* [Advent of Code 2026](./advent-of-code-2026)
 
 ## Retrieve personal inputs
 
