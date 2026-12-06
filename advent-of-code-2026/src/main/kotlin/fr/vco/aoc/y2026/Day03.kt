@@ -11,11 +11,7 @@ fun main() {
     println("Part 2 : ${trees.countSquare(::allSquares)}")
 }
 
-data class Position(val x: Int, val y: Int) {
-    operator fun plus(other: Position) = Position(x + other.x, y + other.y)
-    operator fun minus(other: Position) = Position(x - other.x, y - other.y)
-    fun rotate90() = Position(-y, x)
-}
+private fun Position.rotate90() = Position(-y, x)
 
 fun List<Position>.isSquare(a: Position, b: Position): Boolean {
     val vector = (b - a).rotate90()
