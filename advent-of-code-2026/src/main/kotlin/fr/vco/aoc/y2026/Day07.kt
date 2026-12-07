@@ -3,51 +3,88 @@ package fr.vco.aoc.y2026
 fun main() {
     val input = readLines("Day07")
 
-    LocationInstruction.instructions = input.map { it.split(" is ") }
-        .associate { (id, instruction) -> id to LocationInstruction.fromInput(instruction) }
+    LocationInstruction.init(input)
 
     println("Part 1 : ${LocationInstruction.getPosition("SHOVEL")}")
     println("Part 2 : ${LocationInstruction.getPosition("X")}")
-
 }
 
-sealed interface LocationInstruction {
+
+sealed class LocationInstruction(val id: String) {
 
     companion object {
 
-        lateinit var instructions: Map<String, LocationInstruction>
+        lateinit var instructions: Map<String, List<LocationInstruction>>
+        val positions = hashMapOf<String, Position?>()
+        fun init(input: List<String>) {
+            instructions = input.flatMap(::fromInput)
+                .groupBy { it.id }
+        }
 
-        fun fromInput(input: String): LocationInstruction {
+        fun fromInput(input: String): List<LocationInstruction> {
+            val (id, instruction) = input.split(" is ")
 
             return when {
-                input.startsWith("at") -> At(Position.parse(input.removePrefix("at ")))
-                input.startsWith("between") -> input.removePrefix("between ").split(" and ")
-                    .let { (a, b) -> Between(a, b) }
+                instruction.startsWith("at") -> listOf(At(id, Position.parse(instruction.removePrefix("at "))))
+                instruction.startsWith("between") -> instruction.removePrefix("between ").split(" and ")
+                    .let { (a, b) ->
+                        listOf(
+                            Between(id, a, b),
+                            ReverseBetween(a, b, id),
+                            ReverseBetween(b, a, id),
+                        )
+                    }
 
-                else -> input.split(" from ").let { (pos, id) ->
-                    From(id, Position.parse(pos))
+                else -> instruction.split(" from ").let { (pos, start) ->
+                    val position = Position.parse(pos)
+                    listOf(
+                        From(id, start, position),
+                        From(start, id, -position)
+                    )
                 }
             }
         }
 
-        fun getPosition(target: String) =
-            instructions[target]?.computePosition() ?: throw IllegalArgumentException("No instuction found for $target")
+        fun getPosition(target: String): Position? {
+            if (positions.containsKey(target)) return positions[target]
+            positions[target] = null
+            for (instruction in instructions[target]!!) {
+                val position = instruction.computePosition()
+                if (position != null) {
+                    positions[target] = position
+                    return position
+                }
+            }
+            positions.remove(target)
+            return null
+        }
+
     }
 
-    fun computePosition(): Position
+    abstract fun computePosition(): Position?
 
-    private data class At(val position: Position) : LocationInstruction {
+    private class At(id: String, val position: Position) : LocationInstruction(id) {
         override fun computePosition() = position
     }
 
-    private data class From(val start: String, val position: Position) : LocationInstruction {
-        override fun computePosition() = getPosition(start) + position
+    private class From(id: String, val start: String, val position: Position) : LocationInstruction(id) {
+        override fun computePosition() = getPosition(start)?.plus(position)
     }
 
-    private data class Between(val start: String, val end: String) : LocationInstruction {
-        override fun computePosition() =
-            (getPosition(start) + getPosition(end)) / 2
+    private class Between(id: String, val start: String, val end: String) : LocationInstruction(id) {
+        override fun computePosition(): Position? {
+            val posStart = getPosition(start) ?: return null
+            val posEnd = getPosition(end) ?: return null
+            return (posStart + posEnd) / 2
+        }
     }
 
+    private class ReverseBetween(id: String, val start: String, val middle: String) : LocationInstruction(id) {
+        override fun computePosition(): Position? {
+            val posStart = getPosition(start) ?: return null
+            val posMiddle = getPosition(middle) ?: return null
+            return (posMiddle * 2) - posStart
+        }
+    }
 
 }

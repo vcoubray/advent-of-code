@@ -16,6 +16,7 @@ data class Position(val x: Int, val y: Int) {
     operator fun minus(other: Position) = Position(x - other.x, y - other.y)
     operator fun unaryMinus() = Position(-x, -y)
     operator fun div(divider: Int) = Position(x / divider, y / divider)
+    operator fun times(factor: Int) = Position(x * factor, y * factor)
     fun distanceManhattan(other: Position): Int = (x - other.x).absoluteValue + (y - other.y).absoluteValue
 
     override fun toString(): String = "$x,$y"
