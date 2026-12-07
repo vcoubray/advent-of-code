@@ -7,7 +7,7 @@ fun main() {
     val lights = GridLights(input)
 
     println("Part 1 : ${lights.getCenter()}")
-    println("Part 2 : ${lights.triangulate(2026).let { (x, y) -> "$x,$y" }}")
+    println("Part 2 : ${lights.triangulate(2026)}")
 }
 
 private class GridLights(input: List<String>) {
