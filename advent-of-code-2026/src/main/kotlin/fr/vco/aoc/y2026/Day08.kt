@@ -1,17 +1,30 @@
 package fr.vco.aoc.y2026
 
-fun main(){
+import java.math.BigInteger
+import java.math.BigInteger.ONE
+import java.math.BigInteger.TWO
+
+private val PART2_OFFSET = 100_000_000_000_000L.toBigInteger()
+private val HEIGHT = 8.toBigInteger()
+
+fun main() {
     val input = readLines("Day08")
     val seed = input.first().split(": ").last()
-    val (start, length) = input.drop(1).map{it.split(": ").last().toInt()}
+    val (start, length) = input.drop(1).map { it.split(": ").last().toLong() }
 
-    var password = seed
-    var step = 0
-    while (password.length < start + length) {
+    val passwordRange = (start - 1..<start + length - 1)
+    println("Part 1 : ${passwordRange.joinToString("") { "${findLetter(seed, it.toBigInteger())}" }}")
+    println("Part 2 : ${passwordRange.joinToString("") { "${findLetter(seed, it.toBigInteger() + PART2_OFFSET)}" }}")
+}
 
-        password += password.substring(step, step + step+1).reversed()
-        step++
+fun findLetter(seed: String, index: BigInteger): Char {
+    val seedLength = seed.length.toBigInteger()
+    if (index < seedLength) {
+        return seed[index.toInt()]
     }
 
-    println("Part 1 : ${password.substring(start-1, start + length-1)}")
+    val step = (-ONE + (ONE + HEIGHT * (index - seedLength)).sqrt()) / TWO + ONE
+    val stepSize = (step * (step + ONE)) / TWO + seedLength
+    val id = stepSize - index - ONE
+    return findLetter(seed, step + id - ONE)
 }
