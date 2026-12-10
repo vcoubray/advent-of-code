@@ -6,6 +6,15 @@ import kotlin.math.absoluteValue
 private fun String.getInputFile() = File("advent-of-code-2026/src/main/resources/inputs", "$this.txt")
 fun readLines(fileName: String) = fileName.getInputFile().readLines()
 
+inline fun List<String>.split(predicate: (String) -> Boolean): List<List<String>> {
+    val list = mutableListOf(mutableListOf<String>())
+    this.forEach {
+        if (predicate(it)) list.add(mutableListOf())
+        else list.last().add(it)
+    }
+    return list
+}
+
 data class Position(val x: Int, val y: Int) {
 
     companion object {
